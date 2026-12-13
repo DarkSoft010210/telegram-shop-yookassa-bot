@@ -1,0 +1,105 @@
+:root {
+  --ink: #103c32;
+  --muted: #47665d;
+  --paper: #fffefa;
+  --rule: #bacbc3;
+  --pack: #ffcc50;
+  --sun: #db5b41;
+  --hill: #6a937a;
+  color: var(--ink);
+  background: #eaf1ec;
+  font: 16px/1.45 "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+* { box-sizing: border-box }
+body { margin: auto; max-width: 1330px; padding: 0 clamp(20px, 5vw, 72px) 28px }
+a { color: inherit; text-underline-offset: 4px }
+header, .wordmark, .receipt-head, .total, .controls, .stepper, .line, .line-meta {
+  display: flex; align-items: center;
+}
+header { min-height: 100px; gap: 24px; border-bottom: 1px solid var(--rule) }
+header span, .source, #method, legend, footer, .note { font-size: .9rem }
+header span, .note, #tasting, footer, #status, .line-meta { color: var(--muted) }
+.wordmark { gap: 6px; font-size: 30px; text-decoration: none; font-weight: 850; letter-spacing: -.06em }
+.source { margin-left: auto; font-weight: 600 }
+main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(302px, 30%); gap: clamp(24px, 4vw, 66px); align-items: start; padding: clamp(44px, 6vw, 92px) 0 }
+.shop { display: grid; grid-template-columns: minmax(200px, 1.15fr) minmax(280px, 1fr); align-items: center; gap: clamp(12px, 2vw, 30px) }
+.picture { display: grid; place-items: center; min-height: 450px; background: var(--studio, #dcece3); border-radius: 24px 24px 100px 24px }
+.picture svg { width: 100%; max-height: 530px }
+p, h1, h2, fieldset { margin: 0 }
+#method { font-weight: 650 }
+h1 { font-size: clamp(2.4rem, 3.9vw, 3.75rem); line-height: 1.05; letter-spacing: -.055em; margin: 10px 0 12px }
+#tasting { min-height: 3em; max-width: 36ch }
+fieldset { padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; margin-top: 20px }
+legend { padding: 0; margin-bottom: 8px; font-weight: 600 }
+button { border: 0; background: transparent; padding: 0 10px; min-height: 44px; cursor: pointer; color: inherit; font: inherit; font-weight: 600; border-radius: 8px; transition: background-color .15s, color .15s }
+button:focus-visible, a:focus-visible { outline: 3px solid #9c3452; outline-offset: 4px }
+button:disabled { opacity: .48; cursor: default }
+button:not(:disabled):hover { background-color: #cbded2 }
+fieldset button { font-size: .9rem; border: 1px solid var(--rule); flex: 1 }
+fieldset [aria-pressed=true] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: var(--paper) }
+.controls { justify-content: space-between; gap: 12px; margin: 26px 0 18px }
+.stepper { border: 1px solid var(--rule); border-radius: 8px; background: var(--paper) }
+.stepper button { width: 44px; font-size: 1.4rem; font-weight: 400 }
+output { text-align: center; width: 34px; font-weight: 700 }
+#amount { font-size: 1.65rem; letter-spacing: -.04em }
+.primary, .secondary { width: 100%; min-height: 50px }
+.primary { background: var(--ink); color: white; font-size: 1rem }
+.primary:not(:disabled):hover { background: #225d4d }
+.note { margin-top: 10px; font-size: .83rem }
+aside { text-align: center }
+.receipt { position: relative; background: var(--paper); padding: 26px; text-align: left; box-shadow: 0 10px 28px #103c3212 }
+.receipt::after { content: ""; height: 9px; position: absolute; inset: auto 0 -8px; background: linear-gradient(135deg, var(--paper) 6px, transparent 6.5px) 0 0 / 16px 9px, linear-gradient(225deg, var(--paper) 6px, transparent 6.5px) 0 0 / 16px 9px }
+.receipt-head, .total, .line, .line-meta { justify-content: space-between; gap: 10px }
+.receipt-head, #rows { padding-bottom: 16px; border-bottom: 1px dashed #99b2a7 }
+h2 { font-size: 1.5rem; letter-spacing: -.04em }
+#counter { min-width: 30px; text-align: center; border-radius: 50%; background: #eaf1ec; font-weight: 700; line-height: 30px }
+#rows { overflow: auto; max-height: 275px; scrollbar-width: thin }
+#rows:empty { display: none }
+.line { padding-top: 14px; font-size: .96rem }
+.line-meta { font-size: .86rem; padding-left: 1px }
+.line-meta button { text-decoration: underline; text-underline-offset: 3px; margin-right: -6px }
+.line span:last-child, #total { white-space: nowrap }
+.cancelled { color: #885452; text-decoration: line-through }
+.total { padding-top: 18px; font-weight: 500 }
+#total { font-size: 1.3rem }
+#status { padding: 16px 0 22px; font-size: .93rem; min-height: 6em }
+.secondary { margin-top: 6px; border: 1px solid var(--rule); font-size: .9rem }
+#retry:enabled { background: #ffdd88; border-color: transparent }
+#retry:enabled:hover { background: var(--pack, #ffcc50) }
+#reset { margin-top: 18px; font-size: .86rem }
+footer { border-top: 1px solid var(--rule); display: grid; grid-template-columns: 1.4fr 1fr; gap: min(8vw, 128px); padding: 24px 0; align-items: end }
+footer strong { display: block; color: var(--ink); margin-bottom: 6px }
+@media (max-width: 1070px) {
+  body { padding-inline: 3vw }
+  main { gap: 24px }
+  .picture { min-height: 370px }
+  .shop { gap: 14px }
+}
+@media (max-width: 890px) {
+  body { padding-inline: 5vw; max-width: 760px }
+  main { grid-template-columns: 1fr; gap: 42px }
+  .shop { gap: 22px }
+  .receipt { max-width: 100% }
+  header { gap: 14px }
+  footer { gap: 32px }
+}
+@media (max-width: 600px) {
+  header { display: grid; grid-template-columns: 1fr auto; min-height: 86px; padding-block: 12px; column-gap: 8px; row-gap: 4px }
+  .wordmark { font-size: 26px }
+  header span { grid-row: 2; grid-column: span 2; font-size: .85rem }
+  .source { font-size: .86rem }
+  main { padding: 22px 0 28px; gap: 26px }
+  .shop { grid-template-columns: minmax(105px, 38%) 1fr; align-items: center; gap: 16px }
+  .details { display: contents }
+  .picture { grid-row: 1 / 4; min-height: 194px; border-radius: 15px 15px 48px }
+  #method { align-self: end; font-size: .82rem }
+  h1 { margin: 0; font-size: clamp(1.7rem, 7.3vw, 2.5rem) }
+  #tasting { font-size: .9rem; align-self: start }
+  fieldset, .controls, .note, .primary { grid-column: 1 / -1; margin: 0 }
+  fieldset button { font-size: .86rem }
+  .note { font-size: .8rem; margin-top: -6px }
+  .receipt { padding: 22px }
+  footer { grid-template-columns: 1fr; gap: 14px }
+}
+@media (prefers-reduced-motion: reduce) { button { transition: none } }

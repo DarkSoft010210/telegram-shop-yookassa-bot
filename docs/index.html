@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Смена — демо заказа в Telegram</title>
+  <meta name="description" content="Выберите кофе, повторите отправку и выгрузите заказ в CSV. Демонстрация логики магазина без оплаты.">
+  <meta name="theme-color" content="#eaf1ec">
+  <link rel="icon" href="bean.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="shop.css">
+  <script defer src="shop.js"></script>
+</head>
+<body>
+  <header>
+    <a class="wordmark" href="./" aria-label="Смена, в начало"><img src="bean.svg" width="36" height="36" alt="">Смена</a>
+    <span>Демо магазина в Telegram</span>
+    <a class="source" href="https://github.com/DarkSoft010210/telegram-shop-yookassa-bot">Код на GitHub</a>
+  </header>
+  <main>
+    <section class="shop" aria-labelledby="product">
+      <div class="picture" aria-hidden="true">
+        <svg viewBox="0 0 360 426" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="shade"><stop stop-color="#000" stop-opacity=".12"/><stop offset=".09" stop-color="#fff" stop-opacity=".14"/><stop offset=".44" stop-color="#fff" stop-opacity="0"/><stop offset=".92" stop-color="#000" stop-opacity=".035"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient>
+            <linearGradient id="seam" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".24"/><stop offset=".64" stop-color="#000" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity=".22"/></linearGradient>
+            <path id="pack" d="M56 44 L274 44 L272 83 Q277 195 280 357 L282 375 Q177 389 46 376 L50 340 Q48 204 58 86Z"/>
+            <clipPath id="paper"><use href="#pack"/></clipPath>
+          </defs>
+          <ellipse cx="176" cy="391" rx="131" ry="12" fill="#123d32" opacity=".14"/>
+          <g transform="rotate(-7 174 205)">
+            <path d="M274 44 L294 75 L304 362 L282 375 L267 198Z" fill="var(--pack)"/>
+            <path d="M274 44 L294 75 L304 362 L282 375 L267 198Z" fill="#142b24" opacity=".35"/>
+            <path d="M274 44 L294 75 L303 360 L287 324Z" fill="#142b24" opacity=".14"/>
+            <use href="#pack" fill="var(--pack)"/>
+            <g clip-path="url(#paper)">
+              <path d="M48 51 H280 V71 H48Z" fill="url(#seam)"/>
+              <path d="M53 51 H278 M58 69 H278 M58 81 H275 M49 361 L282 364" stroke="#1b342a" stroke-opacity=".23" stroke-width="2"/>
+              <path d="M48 347L66 315L57 374 M275 368 L264 331 L278 344 L255 356" fill="#212322" opacity=".09"/>
+              <circle cx="165" cy="210" r="83" fill="#fdf9e8"/>
+              <circle cx="180" cy="192" r="43" fill="var(--sun)"/>
+              <path d="M68 254 Q97 158 171 218 Q219 259 278 178 L289 304 L54 303Z" fill="var(--hill)"/>
+              <path d="M49 233 Q115 292 160 241 T286 221 L284 322 L46 321Z" fill="#103c32"/>
+              <path d="M42 282 Q127 310 176 266 T286 245 M40 296 Q127 324 186 278 T288 257 M44 309 Q138 339 195 289 T288 270" stroke="#fff9db" stroke-width="2.7" opacity=".6"/>
+              <text x="164" y="134" font-size="54" text-anchor="middle" fill="#103c32" font-weight="850" letter-spacing="-3.5">Смена</text>
+              <path d="M41 312H292V363H41Z" fill="var(--pack)"/>
+              <text id="pack-name" x="165" y="347" text-anchor="middle" font-size="20" font-weight="700" fill="#103c32">Кения</text>
+              <use href="#pack" fill="url(#shade)"/>
+            </g>
+          </g>
+          <g fill="#4a2d23" stroke="#2b2117" stroke-width="2">
+            <ellipse cx="286" cy="390" rx="13" ry="8" transform="rotate(22 286 390)"/>
+            <ellipse cx="312" cy="378" rx="8" ry="13" transform="rotate(41 312 378)"/>
+          </g>
+          <path d="M273 384Q285 393 298 395 M321 368Q308 376 303 388" stroke="#d7ae77" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="details">
+        <p id="method"></p>
+        <h1 id="product">Кения</h1>
+        <p id="tasting"></p>
+        <fieldset id="options"><legend>Выберите кофе</legend></fieldset>
+        <div class="controls">
+          <div class="stepper">
+            <button type="button" id="less" aria-label="Убрать упаковку">−</button>
+            <output id="qty" aria-label="Упаковок">1</output>
+            <button type="button" id="more" aria-label="Добавить упаковку">+</button>
+          </div>
+          <strong id="amount"></strong>
+        </div>
+        <button id="order" class="primary" type="button">Оформить тестовый заказ</button>
+        <p class="note">Без оплаты и доставки. Данные остаются в этой вкладке.</p>
+      </div>
+    </section>
+    <aside aria-labelledby="register-title">
+      <div class="receipt">
+        <div class="receipt-head">
+          <h2 id="register-title">Заказы</h2>
+          <span id="counter">0</span>
+        </div>
+        <div id="rows"></div>
+        <div class="total"><span>Сумма заказов</span><strong id="total">0 ₽</strong></div>
+        <p role="status" id="status">Выберите кофе и оформите заказ. Здесь появится запись из журнала магазина.</p>
+        <button id="retry" class="secondary" type="button" disabled>Повторить отправку</button>
+        <button id="export" class="secondary" type="button" disabled>Скачать CSV</button>
+      </div>
+      <button id="reset" type="button" disabled>Начать заново</button>
+    </aside>
+    <noscript>Для интерактивного примера включите JavaScript.</noscript>
+  </main>
+  <footer>
+    <div><strong>Как проверить повторы</strong>
+    <p>Оформите заказ и нажмите «Повторить отправку». Один номер заказа останется в журнале и в выгрузке. Новое оформление создаст отдельный номер.</p></div>
+    <p>Это симулятор в браузере. В репозитории есть бот на aiogram с хранилищем SQLite и автономный тест подтверждения оплаты.</p>
+  </footer>
+</body>
+</html>
