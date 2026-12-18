@@ -12,6 +12,7 @@
   font-variant-numeric: tabular-nums;
 }
 * { box-sizing: border-box }
+[hidden] { display: none !important }
 body { margin: auto; max-width: 1330px; padding: 0 clamp(20px, 5vw, 72px) 28px }
 a { color: inherit; text-underline-offset: 4px }
 header, .wordmark, .receipt-head, .total, .controls, .stepper, .line, .line-meta {
@@ -47,6 +48,20 @@ output { text-align: center; width: 34px; font-weight: 700 }
 .primary { background: var(--ink); color: white; font-size: 1rem }
 .primary:not(:disabled):hover { background: #225d4d }
 .note { margin-top: 10px; font-size: .83rem }
+#switch { display: inline-flex; align-items: center; min-height: 44px; font-size: .88rem; font-weight: 600 }
+.conversation { text-align: left; background: #d3e6dc; padding: 24px; border-radius: 22px }
+.conversation h2 { margin-bottom: 20px }
+#chat-hint { line-height: 1.55; max-width: 39ch }
+.bubble { position: relative; background: var(--paper); padding: 16px 20px; border-radius: 16px 16px 16px 0 }
+.bubble::before { content: ""; position: absolute; left: -9px; bottom: 0; border: 5px solid transparent;
+  border-bottom-color: var(--paper); border-right-color: var(--paper) }
+.bubble strong { display: flex; align-items: center; gap: 5px; margin-bottom: 12px }
+.bubble p:last-child { margin-top: 14px; font-size: .88rem; color: var(--muted) }
+#chat-price { margin-top: 6px; font-weight: 650 }
+#confirm { margin-top: 14px }
+.telegram main { grid-template-columns: minmax(0, 1fr) }
+.telegram { max-width: 920px; padding-bottom: max(20px, env(safe-area-inset-bottom)) }
+.telegram footer, .telegram .source { display: none }
 aside { text-align: center }
 .receipt { position: relative; background: var(--paper); padding: 26px; text-align: left; box-shadow: 0 10px 28px #103c3212 }
 .receipt::after { content: ""; height: 9px; position: absolute; inset: auto 0 -8px; background: linear-gradient(135deg, var(--paper) 6px, transparent 6.5px) 0 0 / 16px 9px, linear-gradient(225deg, var(--paper) 6px, transparent 6.5px) 0 0 / 16px 9px }
@@ -96,7 +111,13 @@ footer strong { display: block; color: var(--ink); margin-bottom: 6px }
   #method { align-self: end; font-size: .82rem }
   h1 { margin: 0; font-size: clamp(1.7rem, 7.3vw, 2.5rem) }
   #tasting { font-size: .9rem; align-self: start }
-  fieldset, .controls, .note, .primary { grid-column: 1 / -1; margin: 0 }
+  fieldset, .controls, .note, .primary, #switch { grid-column: 1 / -1; margin: 0 }
+  #switch { justify-self: start; margin-block: -12px -10px }
+  .conversation { padding: 20px }
+  .telegram header { display: flex; align-items: center; justify-content: space-between; min-height: 60px }
+  .telegram main { padding-block: 15px 0 }
+  .telegram .shop { gap: 12px }
+  .telegram .picture { min-height: 158px }
   fieldset button { font-size: .86rem }
   .note { font-size: .8rem; margin-top: -6px }
   .receipt { padding: 22px }

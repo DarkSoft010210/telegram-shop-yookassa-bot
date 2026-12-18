@@ -10,11 +10,19 @@ from aiogram import Bot, Dispatcher, F, Router
 from aiogram.enums import ChatType
 from aiogram.exceptions import TelegramBadRequest
 from aiogram.filters import Command
-from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
+from aiogram.types import (
+    CallbackQuery,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    KeyboardButton,
+    Message,
+    ReplyKeyboardMarkup,
+    WebAppInfo,
+)
 
 from .shop_engine import CATALOG, ShopStorage
+from .storefront import MENU, MINI_URL, product_action, selection
 
-MENU = ("kenya", "brazil", "drip")
 STATES = {"pending": "принят", "paid": "оплачен", "cancelled": "отменён"}
 
 
@@ -30,6 +38,20 @@ def rub(value: int) -> str:
 
 def catalog() -> InlineKeyboardMarkup:
     return keyboard(*[[(f"{CATALOG[key].title} · {rub(CATALOG[key].price_rub)}", f"pick:{key}:1")] for key in MENU])
+
+
+def confirm_card(sku: str, count: int, source: str) -> tuple[str, InlineKeyboardMarkup]:
+    item = CATALOG[sku]
+    buttons = []
+    if count > 1:
+        buttons.append(("− 1", f"pick:{sku}:{count - 1}{source}"))
+    if count < 10:
+        buttons.append(("+ 1", f"pick:{sku}:{count + 1}{source}"))
+    return (
+        f"{item.title}\n{count} × {rub(item.price_rub)} = {rub(count * item.price_rub)}"
+        "\n\nЗаказ тестовый. Деньги не списываются.",
+        keyboard(buttons, [("Оформить заказ", f"buy:{sku}:{count}{source}")], [("К каталогу", "catalog")]),
+    )
 
 
 def order_summary(store: ShopStorage, user_id: int) -> tuple[str, InlineKeyboardMarkup | None]:
@@ -65,9 +87,31 @@ def make_router(store: ShopStorage) -> Router:
     async def start(message: Message) -> None:
         await message.answer(
             "Кофейная лавка «Смена»\n\nВыберите кофе и количество упаковок. "
-            "Это демонстрация, оплата и доставка отключены.\n\nВаши заказы — /orders.",
+            "Это демонстрация, оплата и доставка отключены.\n\nВитрина в Mini App — /mini. Ваши заказы — /orders.",
             reply_markup=catalog(),
         )
+
+    @router.message(Command("mini"))
+    async def open_shop(message: Message) -> None:
+        button = KeyboardButton(text="Выбрать кофе", web_app=WebAppInfo(url=MINI_URL))
+        await message.answer(
+            "Откройте витрину кнопкой под полем ввода. После выбора вернитесь в чат и проверьте сумму. "
+            "До подтверждения заказ не попадёт в журнал. Обычный каталог — /catalog.",
+            reply_markup=ReplyKeyboardMarkup(keyboard=[[button]], resize_keyboard=True, one_time_keyboard=True),
+        )
+
+    @router.message(F.web_app_data)
+    async def receive_selection(message: Message) -> None:
+        sender = message.from_user
+        if not sender or sender.is_bot or message.chat.id != sender.id or message.message_id <= 0:
+            return
+        try:
+            sku, count = selection(message.web_app_data.data)
+        except ValueError:
+            await message.answer("Не удалось прочитать выбор. Откройте витрину заново через /mini.")
+            return
+        text, markup = confirm_card(sku, count, f":m{message.message_id}")
+        await message.answer(text, reply_markup=markup)
 
     @router.message(Command("orders"))
     async def orders(message: Message) -> None:
@@ -94,29 +138,16 @@ def make_router(store: ShopStorage) -> Router:
             else:
                 await query.answer("Отмена недоступна. Обновите список через /orders.")
             return
-        if (
-            len(parts) != 3
-            or parts[0] not in {"pick", "buy"}
-            or parts[1] not in MENU
-            or parts[2] not in {str(n) for n in range(1, 11)}
-        ):
+        choice = product_action(query.data or "")
+        if choice is None:
             await query.answer("Откройте каталог заново через /start.")
             return
-        verb, sku, quantity = parts
-        count, item = int(quantity), CATALOG[sku]
+        verb, sku, count, source = choice
+        item = CATALOG[sku]
         if verb == "pick":
-            buttons = []
-            if count > 1:
-                buttons.append(("− 1", f"pick:{sku}:{count - 1}"))
-            if count < 10:
-                buttons.append(("+ 1", f"pick:{sku}:{count + 1}"))
+            text, markup = confirm_card(sku, count, source)
             await query.answer()
-            await replace_screen(
-                msg,
-                f"{item.title}\n{count} × {rub(item.price_rub)} = {rub(count * item.price_rub)}"
-                "\n\nЗаказ тестовый. Деньги не списываются.",
-                reply_markup=keyboard(buttons, [("Оформить заказ", f"buy:{sku}:{count}")], [("К каталогу", "catalog")]),
-            )
+            await replace_screen(msg, text, markup)
             return
         try:
             order = store.create_order(
@@ -125,7 +156,7 @@ def make_router(store: ShopStorage) -> Router:
                 sku=sku,
                 qty=count,
                 provider="demo",
-                checkout_id=f"tg:{msg.message_id}",
+                checkout_id=f"tg{source}" if source else f"tg:{msg.message_id}",
             )
         except ValueError:
             await query.answer("Этот заказ уже оформлен. Новый заказ — через /start.")

@@ -1,27 +1,44 @@
 "use strict";
 
-// Keep the browser example separate from the real Telegram transport.
-const products = [
-  { sku: "kenya", label: "Кения", price: 1150, pack: "#ffcc50", sun: "#e35e49",
-    hill: "#6a937a", studio: "#dcece3", method: "Для фильтра, 250 г",
-    notes: "Чёрная смородина, красный апельсин и лёгкая кислинка." },
-  { sku: "brazil", label: "Бразилия", price: 890, pack: "#f4a785", sun: "#e18b2e",
-    hill: "#b2573b", studio: "#eddcd0", method: "Для эспрессо, 250 г",
-    notes: "Молочный шоколад, жареный фундук и карамель." },
-  { sku: "drip", label: "Дрипы", price: 740, pack: "#8ecbd1", sun: "#ef8f46",
-    hill: "#547ca5", studio: "#d7e8ef", method: "10 дрип-пакетов",
-    notes: "Персик и бергамот. Для одной чашки достаточно горячей воды." },
-];
+const { products, initial, client } = Storefront;
 const byId = id => document.getElementById(id);
 const rub = value => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₽";
 const orders = new Map();
-let product = products[0];
-let quantity = 1;
+let product = initial.item;
+let quantity = initial.qty;
+let mode = initial.mode;
+let telegram = null;
+let sent = false;
 let submitted = false;
+const defaultNotice = byId("notice").textContent;
+const actionLabels = {
+  demo: "Оформить тестовый заказ",
+  preview: "Показать ответ бота",
+  telegram: "Передать выбор боту",
+};
+
+function showMode() {
+  const demo = mode === "demo";
+  const preview = mode === "preview";
+  document.body.classList.toggle("telegram", mode === "telegram");
+  byId("mode-label").textContent = demo ? "Демо магазина в Telegram" : preview ? "Демо Mini App" : "Выбор кофе";
+  byId("register").hidden = !demo;
+  byId("chat").hidden = !preview;
+  byId("regular-help").hidden = !demo;
+  byId("mini-help").hidden = !preview;
+  byId("switch").textContent = demo ? "Посмотреть Mini App" : "Открыть обычное демо";
+  byId("switch").hidden = mode === "telegram";
+  byId("notice").textContent = demo ? defaultNotice : preview
+    ? "Это пример. В Telegram ничего не отправится." : "Подключаемся к Telegram…";
+}
 
 function updateAmount() {
   submitted = false;
-  byId("order").textContent = "Оформить тестовый заказ";
+  byId("order").textContent = actionLabels[mode];
+  byId("order").disabled = mode === "telegram" && (!telegram || sent);
+  byId("switch").href = Storefront.link(mode === "demo" ? "preview" : "demo", product.sku, quantity);
+  byId("chat-hint").hidden = false;
+  byId("chat-draft").hidden = true;
   byId("qty").value = quantity;
   byId("less").disabled = quantity === 1;
   byId("more").disabled = quantity === 10;
@@ -77,6 +94,8 @@ function render(status) {
   byId("total").textContent = rub(total);
   byId("counter").textContent = orders.size;
   byId("status").textContent = status;
+  byId("switch").target = orders.size ? "_blank" : "_self";
+  byId("switch").textContent = orders.size ? "Открыть Mini App в новой вкладке" : "Посмотреть Mini App";
   for (const id of ["retry", "export", "reset"]) byId(id).disabled = orders.size === 0;
 }
 
@@ -98,6 +117,29 @@ for (const item of products) {
 byId("less").onclick = () => { quantity = Math.max(1, quantity - 1); updateAmount(); };
 byId("more").onclick = () => { quantity = Math.min(10, quantity + 1); updateAmount(); };
 byId("order").onclick = () => {
+  if (mode === "telegram") {
+    if (!telegram || sent) return;
+    sent = true;
+    byId("order").disabled = true;
+    try {
+      telegram.sendData(Storefront.encode(product.sku, quantity));
+      byId("notice").textContent = "Проверьте сумму в чате с ботом. Заказ появится только после подтверждения.";
+    } catch {
+      sent = false;
+      byId("order").disabled = false;
+      byId("notice").textContent = "Не удалось передать выбор. Повторите попытку или откройте /catalog в чате.";
+    }
+    return;
+  }
+  if (mode === "preview") {
+    byId("chat-hint").hidden = true;
+    byId("chat-draft").hidden = false;
+    byId("chat-item").textContent = product.title;
+    byId("chat-price").textContent = quantity + " × " + rub(product.price) + " = " + rub(quantity * product.price);
+    byId("confirm").focus({preventScroll: true});
+    byId("chat").scrollIntoView({block: "nearest"});
+    return;
+  }
   if (submitted) {
     quantity = 1;
     updateAmount();
@@ -109,8 +151,15 @@ byId("order").onclick = () => {
   byId("order").textContent = "Собрать новый заказ";
   byId("retry").focus({preventScroll: true});
   if (matchMedia("(max-width: 890px)").matches) {
-    document.querySelector("aside").scrollIntoView({block: "nearest"});
+    byId("register").scrollIntoView({block: "nearest"});
   }
+};
+byId("confirm").onclick = () => {
+  if (mode !== "preview" || byId("chat-draft").hidden) return;
+  mode = "demo";
+  showMode();
+  updateAmount();
+  byId("order").click();
 };
 byId("retry").onclick = () => submit(orders.size);
 byId("export").onclick = () => {
@@ -132,4 +181,21 @@ byId("reset").onclick = () => {
   render(hint);
   byId("options").querySelector("button").focus();
 };
+showMode();
 choose(product);
+if (client) {
+  document.querySelector(".wordmark").removeAttribute("href");
+  document.querySelector(".wordmark").removeAttribute("aria-label");
+  client.then(app => {
+    try {
+      if (!app) throw new Error("Telegram is unavailable");
+      app.ready();
+      telegram = app;
+      byId("notice").textContent = "Бот получит сорт и количество. Проверьте сумму и подтвердите заказ в чате. Оплата отключена.";
+      updateAmount();
+    } catch {
+      byId("notice").textContent = "Не удалось открыть Telegram. Вернитесь в чат и выберите кофе через /catalog.";
+      byId("switch").hidden = false;
+    }
+  });
+}

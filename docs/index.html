@@ -4,16 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Смена — демо заказа в Telegram</title>
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="Смена — магазин кофе в Telegram">
+  <meta property="og:description" content="Выберите кофе в Mini App, подтвердите заказ в демо и проверьте, что при повторе в CSV останется одна строка.">
+  <meta property="og:url" content="https://darksoft010210.github.io/telegram-shop-yookassa-bot/">
+  <meta property="og:image" content="https://darksoft010210.github.io/telegram-shop-yookassa-bot/share.jpg">
+  <meta property="og:image:alt" content="Пачка кофе «Смена» и приглашение открыть демо магазина в Telegram">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="description" content="Выберите кофе, повторите отправку и выгрузите заказ в CSV. Демонстрация логики магазина без оплаты.">
   <meta name="theme-color" content="#eaf1ec">
+  <meta name="referrer" content="no-referrer">
   <link rel="icon" href="bean.svg" type="image/svg+xml">
   <link rel="stylesheet" href="shop.css">
+  <script src="storefront.js"></script>
   <script defer src="shop.js"></script>
 </head>
 <body>
   <header>
     <a class="wordmark" href="./" aria-label="Смена, в начало"><img src="bean.svg" width="36" height="36" alt="">Смена</a>
-    <span>Демо магазина в Telegram</span>
+    <span id="mode-label">Демо магазина в Telegram</span>
     <a class="source" href="https://github.com/DarkSoft010210/telegram-shop-yookassa-bot">Код на GitHub</a>
   </header>
   <main>
@@ -67,11 +79,27 @@
           </div>
           <strong id="amount"></strong>
         </div>
-        <button id="order" class="primary" type="button">Оформить тестовый заказ</button>
-        <p class="note">Без оплаты и доставки. Данные остаются в этой вкладке.</p>
+        <button id="order" class="primary" type="button" disabled>Оформить тестовый заказ</button>
+        <p class="note" role="status" id="notice">Без оплаты и доставки. Данные остаются в этой вкладке.</p>
+        <a id="switch" href="?mini=1" rel="noopener">Посмотреть Mini App</a>
       </div>
     </section>
-    <aside aria-labelledby="register-title">
+    <aside id="chat" aria-labelledby="chat-title" hidden>
+      <div class="conversation">
+        <h2 id="chat-title">Ответ бота</h2>
+        <p id="chat-hint">Выберите кофе и нажмите «Показать ответ бота». Здесь появится пример сообщения для подтверждения заказа.</p>
+        <div id="chat-draft" hidden>
+          <div class="bubble">
+            <strong><img alt="" width="24" height="24" src="bean.svg">Смена</strong>
+            <p id="chat-item"></p>
+            <p id="chat-price"></p>
+            <p>Заказ тестовый. Деньги не списываются.</p>
+          </div>
+          <button type="button" id="confirm" class="primary" aria-describedby="chat-item chat-price">Подтвердить в демо</button>
+        </div>
+      </div>
+    </aside>
+    <aside id="register" aria-labelledby="register-title">
       <div class="receipt">
         <div class="receipt-head">
           <h2 id="register-title">Заказы</h2>
@@ -88,8 +116,10 @@
     <noscript>Для интерактивного примера включите JavaScript.</noscript>
   </main>
   <footer>
-    <div><strong>Как проверить повторы</strong>
+    <div id="regular-help"><strong>Как проверить повторы</strong>
     <p>Оформите заказ и нажмите «Повторить отправку». Один номер заказа останется в журнале и в выгрузке. Новое оформление создаст отдельный номер.</p></div>
+    <div id="mini-help" hidden><strong>Как работает Mini App</strong>
+    <p>По команде /mini бот покажет кнопку «Выбрать кофе». Из приложения он получит только код товара и количество. Сумму бот рассчитает сам.</p></div>
     <p>Это симулятор в браузере. В репозитории есть бот на aiogram с хранилищем SQLite и автономный тест подтверждения оплаты.</p>
   </footer>
 </body>
